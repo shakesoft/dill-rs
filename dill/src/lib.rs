@@ -1,4 +1,4 @@
-//#![feature(unsize)]
+#![feature(unsize)]
 
 //! Runtime dependency injection.
 //!

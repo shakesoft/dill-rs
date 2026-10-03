@@ -14,6 +14,7 @@ fn test_transient() {
     }
 
     #[component]
+    #[interface(dyn A)]
     // #[scope(Transient)]  Expecting default
     struct AImpl {
         // Needed for compiler not to optimize type out
@@ -28,7 +29,6 @@ fn test_transient() {
 
     let cat = CatalogBuilder::new()
         .add::<AImpl>()
-        .bind::<dyn A, AImpl>()
         .add_value("foo".to_owned())
         .build();
 
@@ -36,8 +36,8 @@ fn test_transient() {
     let inst2 = cat.get::<OneOf<dyn A>>().unwrap();
 
     assert_ne!(
-        inst1.as_ref() as *const dyn A,
-        inst2.as_ref() as *const dyn A
+        std::ptr::from_ref::<dyn A>(inst1.as_ref()),
+        std::ptr::from_ref::<dyn A>(inst2.as_ref())
     );
 
     assert_eq!(inst1.test(), "aimpl::foo");
@@ -55,6 +55,7 @@ fn test_singleton() {
     }
 
     #[dill::component]
+    #[dill::interface(dyn A)]
     #[dill::scope(dill::Singleton)]
     struct AImpl {
         // Needed for compiler not to optimize type out
@@ -69,7 +70,6 @@ fn test_singleton() {
 
     let cat = dill::CatalogBuilder::new()
         .add::<AImpl>()
-        .bind::<dyn A, AImpl>()
         .add_value("foo".to_owned())
         .build();
 
@@ -77,8 +77,8 @@ fn test_singleton() {
     let inst2 = cat.get::<dill::OneOf<dyn A>>().unwrap();
 
     assert_eq!(
-        inst1.as_ref() as *const dyn A,
-        inst2.as_ref() as *const dyn A
+        std::ptr::from_ref::<dyn A>(inst1.as_ref()),
+        std::ptr::from_ref::<dyn A>(inst2.as_ref())
     );
 
     assert_eq!(inst1.test(), "aimpl::foo");
@@ -100,6 +100,7 @@ fn test_chained_singleton() {
     }
 
     #[dill::component]
+    #[dill::interface(dyn A)]
     #[dill::scope(dill::Singleton)]
     impl AImpl {
         fn new(name: String, b: Option<Arc<dyn B>>) -> Self {
@@ -129,6 +130,7 @@ fn test_chained_singleton() {
     }
 
     #[dill::component]
+    #[dill::interface(dyn B)]
     #[dill::scope(dill::Singleton)]
     impl BImpl {
         pub fn new(last_name: String) -> Self {
@@ -146,7 +148,6 @@ fn test_chained_singleton() {
 
     let cat_earlier = dill::CatalogBuilder::new()
         .add_builder(AImpl::builder().with_name("test".to_string()))
-        .bind::<dyn A, AImpl>()
         .build();
 
     let cat_later = dill::CatalogBuilder::new_chained(&cat_earlier)
@@ -157,33 +158,33 @@ fn test_chained_singleton() {
     let inst_a_1 = cat_earlier.get::<dill::OneOf<dyn A>>().unwrap();
     let inst_a_2 = cat_earlier.get::<dill::OneOf<dyn A>>().unwrap();
     assert_eq!(
-        inst_a_1.as_ref() as *const dyn A,
-        inst_a_2.as_ref() as *const dyn A
+        std::ptr::from_ref::<dyn A>(inst_a_1.as_ref()),
+        std::ptr::from_ref::<dyn A>(inst_a_2.as_ref())
     );
 
     let inst_a_3 = cat_later.get::<dill::OneOf<dyn A>>().unwrap();
     let inst_a_4 = cat_later.get::<dill::OneOf<dyn A>>().unwrap();
 
     assert_eq!(
-        inst_a_3.as_ref() as *const dyn A,
-        inst_a_4.as_ref() as *const dyn A
+        std::ptr::from_ref::<dyn A>(inst_a_3.as_ref()),
+        std::ptr::from_ref::<dyn A>(inst_a_4.as_ref())
     );
     assert_eq!(
-        inst_a_2.as_ref() as *const dyn A,
-        inst_a_3.as_ref() as *const dyn A
+        std::ptr::from_ref::<dyn A>(inst_a_2.as_ref()),
+        std::ptr::from_ref::<dyn A>(inst_a_3.as_ref())
     );
 
     let inst_b_1 = cat_later.get::<dill::OneOf<dyn B>>().unwrap();
     let inst_b_2 = cat_later.get::<dill::OneOf<dyn B>>().unwrap();
 
     assert_eq!(
-        inst_b_1.as_ref() as *const dyn B,
-        inst_b_2.as_ref() as *const dyn B
+        std::ptr::from_ref::<dyn B>(inst_b_1.as_ref()),
+        std::ptr::from_ref::<dyn B>(inst_b_2.as_ref())
     );
 
     assert_eq!(
-        inst_b_1.as_ref() as *const dyn B,
-        inst_b_2.as_ref() as *const dyn B
+        std::ptr::from_ref::<dyn B>(inst_b_1.as_ref()),
+        std::ptr::from_ref::<dyn B>(inst_b_2.as_ref())
     );
 
     assert_eq!(inst_a_1.test(), "aimpl::test::no-b");
@@ -232,7 +233,7 @@ fn test_scope_transaction() {
                 self.name.lock().unwrap(),
                 match &self.b {
                     Some(b) => b.test(),
-                    None => "".to_string(),
+                    None => String::new(),
                 }
             )
         }

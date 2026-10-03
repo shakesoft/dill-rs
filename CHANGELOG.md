@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.1] - 2026-09-27
+### Added
+- Added `nightly` feature that enables the use of unstable `std::marker::Unsize` and avoids having to implement `CastTo<Iface>` trait for users that already use a nightly compiler
+
+## [0.17.0] - 2026-08-29
+### Changed
+- Now supporting `stable` rust!
+- To avoid the need for unstable `std::marker::Unsize` the components have to implement `CastTo<Iface>` trait which is done automatically when using `#[interface(dyn Iface)]` macro attribute. Implementation that were not using this macro and rely on manual `catalog.bind<Impl, dyn Iface>` will need to either use the macro or implement the trait manually.
+
+## [0.16.0] - 2026-08-29
+### Changed
+- Updated to `syn v3`
+- Changed toolchain to `stable` with `RUSTC_BOOTSTRAP` env var enabled to access nightly features
+
 ## [0.15.0] - 2026-01-03
 ### Added
 - `InjectionError` now comes with an `InjectionStack` that explains the resolution and construction path that resulted in error

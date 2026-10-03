@@ -8,14 +8,32 @@ on:
 env:
   RUST_BACKTRACE: "1"
 jobs:
-  test_linux:
-    name: Test / Linux
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions-rs/toolchain@v1  # Uses rust-toolchain file
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          components: rustfmt
-      - run: cargo build --workspace --all-features
+          components: rustfmt, clippy
+      - run: cargo build --workspace --features tokio
       - run: cargo fmt --check
-      - run: cargo test --verbose --workspace --all-features
+      - run: cargo clippy
+  test_linux:
+    name: Test / Linux (${{ matrix.toolchain }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - toolchain: stable
+            features: --features tokio
+          - toolchain: nightly
+            features: --all-features
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: ${{ matrix.toolchain }}
+      - run: cargo build --workspace ${{ matrix.features }}
+      - run: cargo test --verbose --workspace ${{ matrix.features }}

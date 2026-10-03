@@ -3,7 +3,6 @@ name = "dill-impl"
 description = "Implementation details of the dill DI library."
 categories = { workspace = true }
 version = { workspace = true }
-homepage = { workspace = true }
 repository = { workspace = true }
 authors = { workspace = true }
 readme = { workspace = true }
@@ -12,10 +11,16 @@ keywords = { workspace = true }
 include = { workspace = true }
 edition = { workspace = true }
 
+
 [lib]
 proc-macro = true
 
+
 [dependencies]
 proc-macro2 = "1"
-syn = { version = "2", features = ["full"] }
+syn = { version = "3", features = ["full"] }
 quote = "1"
+
+
+[lints]
+workspace = true
